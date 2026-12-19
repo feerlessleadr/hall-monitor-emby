@@ -2,8 +2,8 @@
 
 **Persistent docs:** read `C:\dev\_docs\WORKSPACE.md` (environment, how projects connect), then `STATUS.md` here. Search `DECISIONS.md` only when a past decision matters. The rules for keeping docs current live in `C:\dev\CLAUDE.md`. This repo is public: never write LAN addresses, internal host names, Windows user names, work email, share names or secret values into it.
 
-## State (2026-12-18)
-- **Work in progress, not released: 2.6.0.0 "limit off for the rest of the day" (ApiLevel 8).** See `docs/suspend-limits.md` and `STATUS.md`.
+## State (2026-12-19)
+- **2.6.0.0 "limit off for the rest of the day" (ApiLevel 8) RELEASED 2026-12-19 (tag `v2.6.0.0` on e5a805c, DLL 239,104 bytes, SHA-256 120337fd15a12ad80623282070bbbfd1885c35f4c5df233d137d6a9ecc80897e).** See `docs/suspend-limits.md` and `STATUS.md`.
 - Local and origin are in sync. Release **2.5.0.0** (say why time changed, ApiLevel 7) is published: tag `v2.5.0.0` on a7c7c9a, merged with 2.4.1.0. `HallMonitor.dll` 232,960 bytes, SHA-256 `6ef6470b53a0862b1759efaf30b1e165cfe0abab2724abce1f8305100c08e247`.
 - The other clone, `C:\dev\watching-eye`, is deprecated. This repo is the live source.
 

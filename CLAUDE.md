@@ -2,7 +2,8 @@
 
 **Persistent docs:** read `C:\dev\_docs\WORKSPACE.md` (environment, how projects connect), then `STATUS.md` here. Search `DECISIONS.md` only when a past decision matters. The rules for keeping docs current live in `C:\dev\CLAUDE.md`. This repo is public: never write LAN addresses, internal host names, Windows user names, work email, share names or secret values into it.
 
-## State (2026-11-03)
+## State (2026-12-18)
+- **Work in progress, not released: 2.6.0.0 "limit off for the rest of the day" (ApiLevel 8).** See `docs/suspend-limits.md` and `STATUS.md`.
 - Local and origin are in sync. Release **2.5.0.0** (say why time changed, ApiLevel 7) is published: tag `v2.5.0.0` on a7c7c9a, merged with 2.4.1.0. `HallMonitor.dll` 232,960 bytes, SHA-256 `6ef6470b53a0862b1759efaf30b1e165cfe0abab2724abce1f8305100c08e247`.
 - The other clone, `C:\dev\watching-eye`, is deprecated. This repo is the live source.
 
@@ -24,7 +25,7 @@ C#, `net6.0`, nullable annotations, overflow checks on, `packages.lock.json` (re
 - Planned order for 2.5.0.0: plugin release, then Home Assistant push, then Embidextrous app release. Each step is backward compatible.
 
 ## Contract (this repo owns it)
-Routes under `/emby/HallMonitor/`: `Public/Status` (GET) and `Public/{ExtendTime,ReduceTime,ResetUserTime,TimeOutUser,ClearTimeOut,StopStream}` (POST JSON). Two headers: `X-HallMonitor-Api-Key` (plugin key) and `X-Emby-Token`. Websocket: client sends `HallMonitorStatusStart` with `0,30000,<plugin key>`, server pushes `HallMonitorStatus`. Changes must be additive; bump `ApiLevel` for new status fields (7 = `RecentTimeChanges`, `Source`, `Reason`). Clients: Embidextrous app, Home Assistant. Details: `C:\dev\_docs\WORKSPACE.md`, `PROGRESS.md` sections 8, 12, 14, 21.
+Routes under `/emby/HallMonitor/`: `Public/Status` (GET) and `Public/{ExtendTime,ReduceTime,ResetUserTime,TimeOutUser,ClearTimeOut,StopStream,SuspendLimits,ResumeLimits}` (POST JSON). Two headers: `X-HallMonitor-Api-Key` (plugin key) and `X-Emby-Token`. Websocket: client sends `HallMonitorStatusStart` with `0,30000,<plugin key>`, server pushes `HallMonitorStatus`. Changes must be additive; bump `ApiLevel` for new status fields (7 = `RecentTimeChanges`, `Source`, `Reason`; 8 = `LimitsSuspendedUntil`). Clients: Embidextrous app, Home Assistant. Details: `C:\dev\_docs\WORKSPACE.md`, `PROGRESS.md` sections 8, 12, 14, 21.
 
 ## Conventions
 - Admin routes use `[Authenticated(Roles="Admin")]`. Only listed users are affected. User names are kept exactly.

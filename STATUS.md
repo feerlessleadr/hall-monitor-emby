@@ -1,6 +1,6 @@
 # Hall Monitor: status
 
-Last updated: 2026-11-03 (verified with `git fetch`). Living snapshot; overwrite it, do not append.
+Last updated: 2026-12-18. Living snapshot; overwrite it, do not append.
 
 ## Git state
 - Branch `main` is level with `origin/main`. Nothing to push or rebase. Working tree clean.
@@ -36,8 +36,10 @@ Last updated: 2026-11-03 (verified with `git fetch`). Living snapshot; overwrite
 - Reason notification text on a real phone and its lock screen.
 - The merged 2.5.0.0 build against the live test server.
 
-## In progress
-- Nothing. Last session ended with 2.5.0.0, app 0.11.0 and the HA change all published.
+## In progress (2026-12-18)
+- **2.6.0.0 "limit off for the rest of the day" (ApiLevel 8): code written, built (Release), 42 unit tests pass, and LIVE-TESTED 2026-12-18 on the test server (Emby 4.10.3.0): `tools\Test-SuspendLive.ps1` 20 of 20 checks pass, including restart persistence. Regression suite (-SkipLockout): 74 of 74 after fixing a pre-existing race in StatusPushListener (repeated Start on one socket gave several first pushes; first push now waits 250 ms, see DECISIONS 2026-12-18; `tools\Test-PushDedupe.ps1`). The race also affected 2.5.0.0. Committed and pushed 2026-12-18 (main). NOT released (no tag), NOT tried from the app or on a real phone.** Files: `LimitSuspension.cs` (new), `WatchTimeManager.cs` (`SuspendLimitsForUser`, `ResumeLimitsForUser`, `IsTimeLimitExceeded`, status, load), `UserWatchData.cs`, `PublicApiService.cs`, `WatchTimeService.cs`, four new request classes, `LogManager.cs`, tests `LimitSuspensionTests.cs`. API doc: `docs/suspend-limits.md`. Version bumped to 2.6.0.0 in `AssemblyInfo.cs`.
+- Very next action: wait for the owner to say "publish it" (write `docs/releases/v2.6.0.0.md` first). The Embidextrous change is done by the owner in a separate session.
+
 
 ## Manual steps for the owner
 1. Update Hall Monitor through the GitHub Repo Plugin Installer (daily task or Update button), then restart Emby.

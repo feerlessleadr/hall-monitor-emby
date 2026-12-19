@@ -15,6 +15,7 @@
     <Compile Include="..\..\src\HallMonitor\HallMonitor\LogSanitizer.cs" Link="LogSanitizer.cs" />
     <!-- The limit arithmetic and the plain types it reads are free of Emby types too. -->
     <Compile Include="..\..\src\HallMonitor\HallMonitor\LimitCalculator.cs" Link="LimitCalculator.cs" />
+    <Compile Include="..\..\src\HallMonitor\HallMonitor\LimitSuspension.cs" Link="LimitSuspension.cs" />
     <Compile Include="..\..\src\HallMonitor\HallMonitor\LimitedUser.cs" Link="LimitedUser.cs" />
     <Compile Include="..\..\src\HallMonitor\HallMonitor\UserWatchData.cs" Link="UserWatchData.cs" />
     <Compile Include="..\..\src\HallMonitor\HallMonitor\DailyLimitOverride.cs" Link="DailyLimitOverride.cs" />

@@ -474,6 +474,11 @@ public static class WatchTimeManager
 
 	private static bool IsTimeLimitExceeded(LimitedUser userConfig, UserWatchData userData)
 	{
+		// Limits switched off for the rest of the day (until the user's next daily reset): nothing is exceeded.
+		if (LimitSuspension.IsActive(userData.LimitsSuspendedUntil, DateTime.UtcNow))
+		{
+			return false;
+		}
 		// A limit of 0 is a real limit: no time at all until extra time is added.
 		return LimitCalculator.IsExceeded(userConfig, userData, DateTime.Now.DayOfWeek);
 	}
@@ -809,6 +814,7 @@ public static class WatchTimeManager
 				CreditSecondsMonthly = TimeSpan.FromTicks(orAdd.TimeCreditTicksMonthly).TotalSeconds,
 				CreditSecondsYearly = TimeSpan.FromTicks(orAdd.TimeCreditTicksYearly).TotalSeconds,
 				TimeOutUntil = ((orAdd.TimeOutUntil > DateTime.UtcNow) ? orAdd.TimeOutUntil : DateTime.MinValue),
+				LimitsSuspendedUntil = (LimitSuspension.IsActive(orAdd.LimitsSuspendedUntil, DateTime.UtcNow) ? orAdd.LimitsSuspendedUntil : DateTime.MinValue),
 				EffectiveDailyLimitMinutes = GetEffectiveDailyLimitMinutes(limitedUser),
 				IsEnabled = limitedUser.IsEnabled,
 				BlockReason = GetPlaybackBlockReason(limitedUser.UserId).ToString(),
@@ -1073,6 +1079,61 @@ public static class WatchTimeManager
 		return null;
 	}
 
+	/// <summary>
+	/// Switches the user's amount limits (daily, weekly, monthly, yearly) off until the user's next daily reset time. Time windows and time-outs
+	/// still apply. Watch time keeps being counted, so turning the limits back on can block the user at once if a limit is already used up.
+	/// </summary>
+	public static string? SuspendLimitsForUser(string userId, string? source = null, string? reason = null)
+	{
+		PluginConfiguration pluginConfiguration = ((BasePlugin<PluginConfiguration>)(object)Plugin.Instance)?.Configuration;
+		if (pluginConfiguration == null || !pluginConfiguration.EnableWatchTimeLimiter)
+		{
+			return "The Watch Time Limiter is disabled, so there is no limit to turn off.";
+		}
+		string? text = ResolveListedUser(userId, out string canonicalId);
+		if (text != null)
+		{
+			return text;
+		}
+		LimitedUser userConfig = GetUserConfig(canonicalId, pluginConfiguration);
+		if (userConfig == null)
+		{
+			return "The user is not an enabled user in Limited Users, so there is no limit to turn off.";
+		}
+		DateTime until = LimitSuspension.NextDailyReset(DateTime.UtcNow, userConfig.ResetTimeOfDayHours, TimeZoneInfo.Local);
+		GetOrCreateData(canonicalId).LimitsSuspendedUntil = until;
+		_limitServerNotified.TryRemove(canonicalId, out var _);
+		SaveWatchTimeDataImmediate();
+		string cleanSource = TimeChangeLog.CleanSource(source);
+		string cleanReason = TimeChangeLog.CleanReason(reason);
+		LogManager.LogLimitsSuspended(userConfig.Username, cleanSource, cleanReason, until);
+		_logger?.Info("[WatchTimeManager] Limits switched off for user " + LogSanitizer.Clean(canonicalId) + " until the next daily reset (source " + cleanSource + ").", Array.Empty<object>());
+		return null;
+	}
+
+	/// <summary>Turns the user's limits back on before the day ends. A no-op when they were not switched off.</summary>
+	public static string? ResumeLimitsForUser(string userId, string? source = null, string? reason = null)
+	{
+		string? text = ResolveListedUser(userId, out string canonicalId);
+		if (text != null)
+		{
+			return text;
+		}
+		UserWatchData data = GetOrCreateData(canonicalId);
+		if (!LimitSuspension.IsActive(data.LimitsSuspendedUntil, DateTime.UtcNow))
+		{
+			data.LimitsSuspendedUntil = DateTime.MinValue;
+			return null;
+		}
+		data.LimitsSuspendedUntil = DateTime.MinValue;
+		SaveWatchTimeDataImmediate();
+		PluginConfiguration pluginConfiguration = ((BasePlugin<PluginConfiguration>)(object)Plugin.Instance)?.Configuration;
+		string username = (pluginConfiguration != null ? GetUserConfig(canonicalId, pluginConfiguration)?.Username : null) ?? canonicalId;
+		LogManager.LogLimitsResumed(username, TimeChangeLog.CleanSource(source), TimeChangeLog.CleanReason(reason));
+		_logger?.Info("[WatchTimeManager] Limits switched back on for user " + LogSanitizer.Clean(canonicalId) + ".", Array.Empty<object>());
+		return null;
+	}
+
 	public static void ClearTimeOutForUser(string userId)
 	{
 		if (!string.IsNullOrWhiteSpace(userId) && _userWatchData.TryGetValue(userId, out UserWatchData value))
@@ -1226,6 +1287,7 @@ public static class WatchTimeManager
 				userWatchTime.LastMonthlyReset = DateTime.SpecifyKind(userWatchTime.LastMonthlyReset, DateTimeKind.Utc);
 				userWatchTime.LastYearlyReset = DateTime.SpecifyKind(userWatchTime.LastYearlyReset, DateTimeKind.Utc);
 				userWatchTime.TimeOutUntil = DateTime.SpecifyKind(userWatchTime.TimeOutUntil, DateTimeKind.Utc);
+				userWatchTime.LimitsSuspendedUntil = DateTime.SpecifyKind(userWatchTime.LimitsSuspendedUntil, DateTimeKind.Utc);
 				userWatchTime.WatchedTimeTicksDaily = Math.Max(0L, userWatchTime.WatchedTimeTicksDaily);
 				userWatchTime.WatchedTimeTicksWeekly = Math.Max(0L, userWatchTime.WatchedTimeTicksWeekly);
 				userWatchTime.WatchedTimeTicksMonthly = Math.Max(0L, userWatchTime.WatchedTimeTicksMonthly);

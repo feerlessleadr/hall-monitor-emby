@@ -33,6 +33,9 @@ public class StatusPushState : WebSocketListenerState
 	public bool ViaAdministrator { get; set; }
 
 	public bool Authorized { get; set; }
+
+	/// <summary>True once this subscription has started its first push (which waits briefly, see GetDataToSend).</summary>
+	public bool InitialHandled { get; set; }
 }
 
 /// <summary>
@@ -121,7 +124,40 @@ public class StatusPushListener : BasePeriodicWebSocketListener<StatusPush, Stat
 		};
 	}
 
+	/// <summary>How long a new subscription waits before its first push, so that a burst of Start messages on one connection settles first.</summary>
+	private const int FirstPushDelayMs = 250;
+
+	/// <summary>
+	/// Emby fires a first push for every "Start" message the moment it arrives, and each new Start replaces the older subscription on the
+	/// same connection (and cancels its send). A client that sends Start several times in a row (a retry loop, a re-subscribe) would get
+	/// one full push per Start, or none at all if the cancellations win the race. So the first push of a subscription waits a moment and
+	/// is sent only if that subscription is still the connection's active one; later pushes (changes, heartbeat) are not delayed.
+	/// </summary>
 	protected override Task<StatusPush> GetDataToSend(IWebSocketConnection connection, StatusPushState state, CancellationToken cancellationToken)
+	{
+		if (state.InitialHandled)
+		{
+			return BuildPush(connection, state);
+		}
+		state.InitialHandled = true;
+		return BuildFirstPush(connection, state, cancellationToken);
+	}
+
+	private async Task<StatusPush> BuildFirstPush(IWebSocketConnection connection, StatusPushState state, CancellationToken cancellationToken)
+	{
+		try
+		{
+			await Task.Delay(FirstPushDelayMs, cancellationToken).ConfigureAwait(continueOnCapturedContext: false);
+		}
+		catch (OperationCanceledException)
+		{
+			// Replaced by a newer Start (or the connection closed) while waiting: the newer subscription sends its own first push.
+			return null;
+		}
+		return await BuildPush(connection, state).ConfigureAwait(continueOnCapturedContext: false);
+	}
+
+	private Task<StatusPush> BuildPush(IWebSocketConnection connection, StatusPushState state)
 	{
 		// One subscription per connection: a second "Start" on the same socket must not multiply the traffic.
 		lock (ActiveConnections)

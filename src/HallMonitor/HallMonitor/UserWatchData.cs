@@ -32,6 +32,9 @@ public class UserWatchData
 
 	public DateTime TimeOutUntil { get; set; }
 
+	/// <summary>While this is in the future the amount limits (daily, weekly, monthly, yearly) are not enforced for the user. Set to the next daily reset time; DateTime.MinValue means not suspended. From plugin 2.6.</summary>
+	public DateTime LimitsSuspendedUntil { get; set; }
+
 	public long WatchedTimeTicks { get; set; }
 
 	public DateTime LastResetTime { get; set; }

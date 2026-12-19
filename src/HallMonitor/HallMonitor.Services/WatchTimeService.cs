@@ -64,6 +64,16 @@ public class WatchTimeService : IService
 		}
 	}
 
+	public void Post(SuspendLimitsRequest request)
+	{
+		ThrowIfError(WatchTimeManager.SuspendLimitsForUser(request.UserId, "plugin", request.Reason));
+	}
+
+	public void Post(ResumeLimitsRequest request)
+	{
+		ThrowIfError(WatchTimeManager.ResumeLimitsForUser(request.UserId, "plugin", request.Reason));
+	}
+
 	public void Post(ClearTimeOutRequest request)
 	{
 		if (!string.IsNullOrEmpty(request.UserId))

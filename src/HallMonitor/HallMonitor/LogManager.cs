@@ -42,6 +42,30 @@ public static class LogManager
 		Save();
 	}
 
+	public static void LogLimitsSuspended(string username, string source, string reason, DateTime untilUtc)
+	{
+		AddEntry(new LogEntry
+		{
+			EventType = "LimitsSuspended",
+			Username = username,
+			Message = "Limits switched off until " + untilUtc.ToString("u") + " (source " + source + ")." + (reason.Length > 0 ? " Reason: " + reason : string.Empty),
+			ClientName = "System",
+			Timestamp = DateTime.UtcNow
+		});
+	}
+
+	public static void LogLimitsResumed(string username, string source, string reason)
+	{
+		AddEntry(new LogEntry
+		{
+			EventType = "LimitsResumed",
+			Username = username,
+			Message = "Limits switched back on (source " + source + ")." + (reason.Length > 0 ? " Reason: " + reason : string.Empty),
+			ClientName = "System",
+			Timestamp = DateTime.UtcNow
+		});
+	}
+
 	public static void LogLimitReached(string userId, string username, string clientName)
 	{
 		AddEntry(new LogEntry

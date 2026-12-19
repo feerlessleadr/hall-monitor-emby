@@ -33,7 +33,7 @@ try {
   Invoke-RestMethod "$($script:Api)/HallMonitor/ReduceTime" -Method Post -Headers $script:Admin -ContentType 'application/json' -Body (@{ UserId = $user.Id; Minutes = 1 } | ConvertTo-Json) | Out-Null
   $s = Status
   $list = @($s.RecentTimeChanges)
-  Check 'Status says ApiLevel 7' ($s.ApiLevel -eq 7) "api=$($s.ApiLevel)"
+  Check 'Status says ApiLevel 7 or higher' ($s.ApiLevel -ge 7) "api=$($s.ApiLevel)"
   Check 'Seven changes listed, oldest first, ids growing' ($list.Count -eq 7 -and (($list | ForEach-Object { [int64]$_.Id }) -join ',') -eq (($list | ForEach-Object { [int64]$_.Id } | Sort-Object) -join ',')) "count=$($list.Count)"
   Check 'App add has source app and no reason' ($list[1].Source -eq 'app' -and $list[1].Reason -eq '' -and $list[1].Minutes -eq 30)
   Check 'HA reduction is negative and Removed with its reason' ($list[2].Minutes -eq -10 -and $list[2].Kind -eq 'Removed' -and $list[2].Reason -eq 'Traded for play time')

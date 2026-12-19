@@ -72,6 +72,18 @@ public class PublicApiService : IService, IRequiresRequest
 		WatchTimeManager.ClearTimeOutForUser(request.UserId);
 	}
 
+	public void Post(PublicSuspendLimitsRequest request)
+	{
+		EnsureApiKeyValid();
+		ThrowIfError(WatchTimeManager.SuspendLimitsForUser(request.UserId, request.Source, request.Reason));
+	}
+
+	public void Post(PublicResumeLimitsRequest request)
+	{
+		EnsureApiKeyValid();
+		ThrowIfError(WatchTimeManager.ResumeLimitsForUser(request.UserId, request.Source, request.Reason));
+	}
+
 	public void Post(PublicResetUserTimeRequest request)
 	{
 		EnsureApiKeyValid();
